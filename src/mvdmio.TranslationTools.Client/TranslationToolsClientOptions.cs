@@ -12,6 +12,8 @@ public sealed class TranslationToolsClientOptions
 
    internal string BaseUrlOverride { get; set; } = DEFAULT_BASE_URL;
 
+   internal string ClientIdRootOverride { get; set; } = FileClientIdStore.DefaultDirectory();
+
    /// <summary>
    /// Default locale used when no specific locale can be resolved.
    /// </summary>

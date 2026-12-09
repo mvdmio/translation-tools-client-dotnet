@@ -1,12 +1,16 @@
 using System;
 using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace mvdmio.TranslationTools.Client;
 
 /// <summary>
 /// Default <see cref="IClientIdStore"/> that persists the client GUID as a text
-/// file under the local application data folder. If the file cannot be read or
-/// written for any reason, a fresh in-memory GUID is returned without throwing.
+/// file under the local application data folder. The client's default keeps one
+/// file per API key and Environment, in a folder named by a hash so the key is
+/// never written to disk. If the file cannot be read or written for any reason,
+/// a fresh in-memory GUID is returned without throwing.
 /// </summary>
 public sealed class FileClientIdStore : IClientIdStore
 {
@@ -16,8 +20,9 @@ public sealed class FileClientIdStore : IClientIdStore
    private Guid? _cachedClientId;
 
    /// <summary>
-   /// Creates a store using the default location:
+   /// Creates a store using the one file shared by the whole user account:
    /// <c>{LocalApplicationData}/mvdmio/TranslationTools/client-id</c>.
+   /// The client's default no longer uses this file; it keeps one id per API key and Environment.
    /// </summary>
    public FileClientIdStore()
       : this(DefaultDirectory())
@@ -77,7 +82,15 @@ public sealed class FileClientIdStore : IClientIdStore
       }
    }
 
-   private static string DefaultDirectory()
+   internal static FileClientIdStore For(TranslationToolsClientOptions options)
+   {
+      var environment = options.Environment?.Trim().ToLowerInvariant() ?? string.Empty;
+      var hash = SHA256.HashData(Encoding.UTF8.GetBytes($"{options.ApiKey}\n{environment}"));
+
+      return new FileClientIdStore(Path.Combine(options.ClientIdRootOverride, Convert.ToHexStringLower(hash)));
+   }
+
+   internal static string DefaultDirectory()
    {
       return Path.Combine(
          Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

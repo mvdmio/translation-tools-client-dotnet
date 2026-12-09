@@ -43,7 +43,7 @@ public static class DependencyInjectionExtensions
 
       services.AddHttpClient(HTTP_CLIENT_NAME);
       services.AddHttpContextAccessor();
-      services.TryAddSingleton<IClientIdStore, FileClientIdStore>();
+      services.TryAddSingleton<IClientIdStore>(static serviceProvider => FileClientIdStore.For(serviceProvider.GetRequiredService<IOptions<TranslationToolsClientOptions>>().Value));
       services.TryAddSingleton(GlobalPlaceholderRegistry.Empty);
       services.TryAddSingleton<TranslationToolsClient>(static serviceProvider =>
       {

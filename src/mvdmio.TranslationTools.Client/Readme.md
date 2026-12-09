@@ -395,7 +395,7 @@ When `EnableHeartbeat` is `true` (the default), the client periodically reports 
 
 Heartbeats are best-effort: a failed report is logged and retried on the next tick, and never surfaces as an exception in your application.
 
-The client id is a GUID generated once and persisted to `{LocalApplicationData}/mvdmio/TranslationTools/client-id` so the same deployment is recognized across restarts. If that file cannot be read or written, a fresh in-memory id is used instead. To control where the id is stored, register your own `IClientIdStore` before calling `AddTranslationToolsClient`.
+The client id is a GUID kept per API key and `Environment` name, so two applications that differ in either one register as two Clients. The `Environment` name is compared without regard to letter case and surrounding spaces. The id is persisted to `{LocalApplicationData}/mvdmio/TranslationTools/<hash>/client-id`, where `<hash>` is a SHA-256 hash of the API key and the Environment name, so the API key is never written to disk. An application keeps its id across restarts, and a changed API key or Environment name gives a new id. If that file cannot be read or written, a fresh in-memory id is used instead. The client never reads, changes, or deletes `{LocalApplicationData}/mvdmio/TranslationTools/client-id`, the single file earlier client versions share. To control where the id is stored, register your own `IClientIdStore` before calling `AddTranslationToolsClient`.
 
 Opt out of heartbeat and client tracking entirely with `EnableHeartbeat = false`, or change the cadence with `HeartbeatInterval`:
 

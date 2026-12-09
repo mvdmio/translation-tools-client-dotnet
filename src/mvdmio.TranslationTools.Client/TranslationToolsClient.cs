@@ -71,7 +71,7 @@ public sealed partial class TranslationToolsClient : ITranslationToolsClient, ID
       _catalogSource = catalogSource ?? (() => Array.Empty<TranslationCatalogKey>());
       _timeProvider = timeProvider ?? TimeProvider.System;
       _logger = logger;
-      _clientId = (clientIdStore ?? new FileClientIdStore()).GetOrCreateClientId();
+      _clientId = (clientIdStore ?? FileClientIdStore.For(Options)).GetOrCreateClientId();
       _suppression = new LookupSuppressionWindow(_timeProvider);
 
       _isKeyless = Options.IsKeyless;
