@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-28: The CLI uses YamlDotNet 18.1.2
+
+`mvdmio.TranslationTools.Tool` now depends on YamlDotNet 18.1.2 instead of 16.3.0, which has a known high-severity vulnerability (CVE-2026-142212): a small YAML document can crash a program that loads it with `YamlStream.Load`. The tool never makes that call, so `.mvdmio-translations.yml` could not trigger the crash. The file format stays the same. A file with broken YAML still stops the command with the line and column, and that error now ends with a stack trace. Update the tool to 4.2.2 for it.
+
 ## 2026-12-08: The client keeps one Client id per API key and Environment
 
 The default Client id is no longer one file for the whole user account. The client keeps one id per API key and Environment name, in a folder under `{LocalApplicationData}/mvdmio/TranslationTools` named by a SHA-256 hash of the two, so the API key is never written to disk. Two applications of two Projects on one machine no longer collide on the service's `409`, and two applications that share one API key and use different Environment names each count as a Client of their own Environment. An Environment name that differs only in letter case or surrounding spaces counts as the same Environment. An application keeps its id across restarts, a changed API key gives a new id, and an `IClientIdStore` you register still replaces the default. Every application registers one new Client the first time it runs after the upgrade. The old shared `client-id` file is not read, changed, or deleted, so applications on older client versions keep using it. Depend on 4.2.1 for it.
