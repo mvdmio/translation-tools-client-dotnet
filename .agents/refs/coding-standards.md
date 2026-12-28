@@ -14,6 +14,7 @@ public async Task BulkCopy_WithEmptyTable_CompletesSuccessfully()
 
 - To assert the text of a reported error, write `.Should().ContainSingle().Which.Should().Be("…")`. The string argument of `ContainSingle("…")` is the failure message, not the expected value, so that call passes whatever the item says.
 - A test that reads process-wide static state, such as the catalog registry, sets that state up itself. Other tests call `Clear`, so a test that relies on a module initializer having run fails depending on test order.
+- A test that needs an assembly not to be loaded yet cannot set that up itself: another test may have loaded it, and its module initializer runs once per process. Record the call in an assembly fixture, which runs before every test, and assert on the record (`FirstInitializeFixture`).
 
 ## Comments
 
